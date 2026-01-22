@@ -1,0 +1,277 @@
+import React, { useState } from 'react';
+import { 
+  LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  BarChart, Bar, Legend, Cell, PieChart, Pie 
+} from 'recharts';
+import { 
+  TrendingUp, Users, Building, Wallet, Target, AlertCircle, 
+  CheckCircle2, ArrowUpRight, ArrowDownRight, Briefcase 
+} from 'lucide-react';
+
+const Dashboard = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+
+  // --- Data from Strategic Plan ---
+  const consolidatedPerformance = [
+    { year: '2024', rev: 1213071, net: 109181, margin: 9.0 },
+    { year: '2025', rev: 1384029, net: 116534, margin: 8.4 },
+    { year: '2026 (Proj)', rev: 1750000, net: 135000, margin: 7.7 }
+  ];
+
+  const locationData = [
+    { name: 'Pasadena', actual25: 887638, proj26: 950000, net25: 48236, net26: 85000, color: '#3b82f6' },
+    { name: 'Rancho', actual25: 496391, proj26: 600000, net25: 68298, net26: 100000, color: '#10b981' },
+    { name: 'Covina', actual25: 0, proj26: 120000, net25: 0, net26: -50000, color: '#f59e0b' }
+  ];
+
+  const StatCard = ({ title, value, trend, icon, color = "text-slate-900" }) => (
+    <div className="bg-white p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex justify-between items-start mb-4">
+        <div className="p-2 bg-slate-50 rounded-lg">{icon}</div>
+        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{trend}</span>
+      </div>
+      <p className="text-sm text-slate-500 mb-1">{title}</p>
+      <p className={`text-2xl font-black ${color}`}>{value}</p>
+    </div>
+  );
+
+  const LocationCard = ({ name, focus, kpis, revenue, status, statusColor }) => (
+    <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col">
+      <div className="p-6 border-b">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="text-xl font-bold">{name}</h3>
+          <span className={`text-xs px-2 py-1 rounded-full font-bold ${statusColor}`}>{status}</span>
+        </div>
+        <p className="text-blue-600 font-medium text-sm">{focus}</p>
+      </div>
+      <div className="p-6 flex-1 bg-slate-50/50">
+        <p className="text-xs font-bold text-slate-400 uppercase mb-3">2026 Key Objectives</p>
+        <ul className="space-y-3">
+          {kpis.map((kpi, i) => (
+            <li key={i} className="flex gap-2 text-sm text-slate-700">
+              <CheckCircle2 size={16} className="text-slate-400 mt-0.5 shrink-0" />
+              {kpi}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="p-6 border-t mt-auto">
+        <div className="flex justify-between items-center">
+          <span className="text-sm text-slate-500">Target Revenue</span>
+          <span className="text-lg font-bold">{revenue}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const Step = ({ num, text, completed }) => (
+    <li className="flex gap-4 items-center">
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 border-2 ${completed ? 'bg-green-500 border-green-500' : 'border-slate-700'}`}>
+        {num}
+      </div>
+      <p className={`text-sm ${completed ? 'text-slate-400 line-through' : 'text-slate-200'}`}>{text}</p>
+    </li>
+  );
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-50 font-sans text-slate-900 border rounded-xl overflow-hidden">
+      {/* Sidebar */}
+      <div className="w-full md:w-64 bg-slate-900 text-white p-6">
+        <div className="flex items-center gap-2 mb-10">
+          <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center font-bold">F</div>
+          <h1 className="text-xl font-bold tracking-tight text-white">FoundrSpace</h1>
+        </div>
+        
+        <nav className="space-y-2">
+          {['overview', 'locations', 'cash-reserves', 'real-estate'].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`w-full text-left px-4 py-3 rounded-lg capitalize transition-colors ${
+                activeTab === tab ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-800'
+              }`}
+            >
+              {tab.replace('-', ' ')}
+            </button>
+          ))}
+        </nav>
+
+        <div className="mt-10 md:mt-40">
+          <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <p className="text-xs text-slate-400 uppercase font-bold mb-2">2026 Goal</p>
+            <p className="text-sm text-white">Acquire $1.5M - $3M Property</p>
+            <div className="w-full bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
+              <div className="bg-blue-500 h-full w-[21%]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 p-4 md:p-8 overflow-y-auto">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+          <div>
+            <h2 className="text-3xl font-bold capitalize">{activeTab.replace('-', ' ')}</h2>
+            <p className="text-slate-500">Strategic Roadmap 2024–2026</p>
+          </div>
+          <div className="bg-white p-3 rounded-lg border shadow-sm text-right">
+            <p className="text-xs text-slate-500 uppercase font-bold italic">2026 Consolid. Rev Target</p>
+            <p className="text-xl font-bold text-blue-600">$1.75M</p>
+          </div>
+        </header>
+
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <StatCard title="Projected Net Income" value="$135,000" trend="+15.8% YoY" icon={<TrendingUp className="text-blue-500"/>} />
+              <StatCard title="System-wide DSCR" value="1.4x" trend="Target > 1.2" icon={<Target className="text-purple-500"/>} />
+              <StatCard title="Pasadena A/R Risk" value="$38.7k" trend="High" icon={<AlertCircle className="text-orange-500"/>} color="text-orange-600" />
+              <StatCard title="Reserve Progress" value="22.5%" trend="$200k Target" icon={<Wallet className="text-green-500"/>} />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-xl border shadow-sm">
+                <h3 className="font-bold mb-4 text-slate-700">System Revenue Trajectory</h3>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={consolidatedPerformance}>
+                      <defs>
+                        <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1}/>
+                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="year" />
+                      <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+                      <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+                      <Area type="monotone" dataKey="rev" stroke="#3b82f6" fillOpacity={1} fill="url(#colorRev)" strokeWidth={3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-xl border shadow-sm">
+                <h3 className="font-bold mb-4 text-slate-700">Net Income: 2025 vs 2026 Target</h3>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={locationData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" />
+                      <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+                      <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+                      <Legend />
+                      <Bar dataKey="net25" name="2025 Actual" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="net26" name="2026 Target" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'locations' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <LocationCard 
+              name="Pasadena" 
+              focus="Margin Optimization" 
+              kpis={["90%+ Office Occupancy", "Reduce Rent ($538k)", "Collect $38.7k A/R"]} 
+              revenue="$950k"
+              status="Attention Needed"
+              statusColor="bg-orange-100 text-orange-700"
+            />
+            <LocationCard 
+              name="Rancho" 
+              focus="Growth Scale" 
+              kpis={["Fill 2025 Build-out", "Maintain 17% Margin", "Scale Virtual Plans"]} 
+              revenue="$600k"
+              status="Healthy"
+              statusColor="bg-green-100 text-green-700"
+            />
+            <LocationCard 
+              name="Covina" 
+              focus="Market Launch" 
+              kpis={["Soft Open Q4 2026", "Build-out: $50-75k", "30% Cap by Year End"]} 
+              revenue="$120k"
+              status="Upcoming"
+              statusColor="bg-blue-100 text-blue-700"
+            />
+          </div>
+        )}
+
+        {activeTab === 'cash-reserves' && (
+          <div className="space-y-6">
+            <div className="bg-white p-8 rounded-xl border shadow-sm flex flex-col lg:flex-row items-center justify-between gap-8">
+              <div className="max-w-md w-full">
+                <h3 className="text-2xl font-bold mb-2">3-Month Operating Reserve</h3>
+                <p className="text-slate-500 mb-6">Targeting $200k in savings to ensure resilience and demonstrate stability to mortgage lenders.</p>
+                <div className="flex items-end gap-4 mb-2">
+                  <span className="text-4xl font-black text-blue-600">$45,000</span>
+                  <span className="text-slate-400 mb-1">/ $200,000</span>
+                </div>
+                <div className="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+                  <div className="bg-blue-500 h-full w-[22.5%] transition-all duration-1000"></div>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 w-full lg:w-auto">
+                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                  <p className="text-xs font-bold uppercase text-slate-500">Monthly Sweep Target</p>
+                  <p className="text-lg font-bold">10% of Revenue</p>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                  <p className="text-xs font-bold uppercase text-slate-500">A/R Collection Impact</p>
+                  <p className="text-lg font-bold text-green-600">+$38,700 Potential</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'real-estate' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="bg-white p-6 rounded-xl border shadow-sm">
+              <h3 className="text-xl font-bold mb-6">Lender Qualification Metrics</h3>
+              <div className="space-y-6">
+                <div className="flex justify-between items-center p-4 bg-blue-50 rounded-xl border border-blue-100">
+                  <div>
+                    <p className="font-bold text-blue-900 text-lg">Debt Service Coverage (DSCR)</p>
+                    <p className="text-sm text-blue-700">Projected EBITDA / Est. Debt Pmt</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-3xl font-black text-blue-600">1.4x</p>
+                    <p className="text-xs font-bold text-blue-500 uppercase italic">Goal: &gt;1.2x</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 border rounded-xl">
+                    <p className="text-slate-500 text-sm">Est. Down Pmt (20%)</p>
+                    <p className="text-2xl font-bold">$400,000</p>
+                  </div>
+                  <div className="p-4 border rounded-xl">
+                    <p className="text-slate-500 text-sm">Target Asset Value</p>
+                    <p className="text-2xl font-bold">$1.5M - $3M</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-slate-900 text-white p-6 rounded-xl shadow-xl">
+              <h3 className="text-xl font-bold mb-4 text-blue-400">Roadmap to Ownership</h3>
+              <ul className="space-y-4">
+                <Step num="1" text="Reduce Rancho CC balances (~$63k)" completed={false} />
+                <Step num="2" text="Maintain 2026 profitability target ($135k+)" completed={false} />
+                <Step num="3" text="Consolidate 3-month operating reserve" completed={false} />
+                <Step num="4" text="Mid-2026: Seek SBA 504 Pre-approval" completed={false} />
+                <Step num="5" text="Q3-Q4 2026: Property Selection & Closing" completed={false} />
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
